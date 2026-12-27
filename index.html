@@ -308,6 +308,7 @@ const FM={ganha:'Quem ganha',perde:'Quem perde'};
 function rotNew(teams,mode){const q=teams.map((_,i)=>i);return{mode,teams,cur:[q.shift(),q.shift()],queue:q,streak:{t:-1,n:0},games:[]}}
 function rotFinish(side){
   const r=S.rot,w=r.cur[side],l=r.cur[1-side];
+  r.prev={cur:[...r.cur],queue:[...r.queue],streak:{...r.streak}};
   r.games.push({a:r.cur[0],b:r.cur[1],w,sets:S.sets.map(x=>x.join('×')).join(' · ')});
   const n=r.streak.t==w?r.streak.n+1:1;
   if(n>=2){if(r.mode=='perde')r.queue.push(l,w);else r.queue.push(w,l);r.cur=[r.queue.shift(),r.queue.shift()];r.streak={t:-1,n:0}}
@@ -330,19 +331,35 @@ function point(t){
   if(VIEW||S.done)return;
   push();S.cur[t]++;S.serve=t;buzz(25);awake();
   if(S.clockOn==null&&!S.clock)S.clockOn=Date.now();
-  const [a,b]=S.cur,tot=a+b,tg=target();
+  settle();draw(t);save();
+}
+/* fecha o set, a partida e o jogo da fila se o placar atual já deu vitória */
+function settle(){
+  const [a,b]=S.cur,tg=target();
   if((a>=tg||b>=tg)&&Math.abs(a-b)>=2){
     const w=a>b?0:1;S.sets.push([a,b]);
     if(won(w)>=need()){S.done=true;stopClock();if(S.rot)rotFinish(w)}
     else{S.cur=[0,0];S.to=[S.cfg.tos,S.cfg.tos];S.serve=S.sets.length%2?1-S.cfg.srv:S.cfg.srv}
   }
-  draw(t);save();
+}
+/* volta ao último set encerrado, cancelando a vitória e o resultado na fila */
+function reopen(){
+  S.cur=S.sets.pop();
+  if(S.done){
+    S.done=false;if(S.clock)S.clockOn=Date.now();
+    const r=S.rot;if(r&&r.prev){r.games.pop();Object.assign(r,r.prev);delete r.prev}
+  }
 }
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 let lock=null;
 async function awake(){try{if(!lock&&navigator.wakeLock&&document.visibilityState=='visible'){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&S&&(VIEW||S.clockOn||S.cur[0]+S.cur[1]))awake()});
-function minus(t){if(VIEW||S.cur[t]<=0)return;push();S.cur[t]--;draw();save()}
+/* tirar ponto também vale depois do fim do set ou da partida: o placar reabre e confere de novo quem venceu */
+function minus(t){
+  const back=S.done||!S.cur[0]&&!S.cur[1]&&S.sets.length>0;
+  if(VIEW||(back?S.sets[S.sets.length-1]:S.cur)[t]<=0)return;
+  push();if(back)reopen();S.cur[t]--;settle();draw();save();
+}
 function back(){if(VIEW||!undo.length)return;const c=S.clock,o=S.clockOn;S=JSON.parse(undo.pop());S.clock=c;S.clockOn=o;draw();save()}
 
 function elapsed(){return S.clock+(S.clockOn?Math.max(0,Date.now()-S.clockOn):0)}
@@ -541,6 +558,7 @@ function clean(x){
   const q=x.rot;
   if(q){const teams=q.teams.slice(0,5).map(T),I=v=>Math.min(teams.length-1,Math.max(0,N(v)|0));
     o.rot={mode:FM[q.mode]?q.mode:'ganha',teams,cur:two(q.cur,I),queue:q.queue.slice(0,5).map(I),streak:{t:N(q.streak?.t,-1),n:N(q.streak?.n)},games:q.games.map(g=>({a:I(g.a),b:I(g.b),w:I(g.w),sets:String(g.sets||'').slice(0,40)}))}}
+  if(q?.prev){const n=o.rot.teams.length,I=v=>Math.min(n-1,Math.max(0,N(v)|0)),v=q.prev;o.rot.prev={cur:two(v.cur,I),queue:v.queue.slice(0,5).map(I),streak:{t:N(v.streak?.t,-1),n:N(v.streak?.n)}}}
   return o;
 }
 /* desfazer que veio junto com o jogo: a lista de jogos é a atual, cortada no tamanho da época */
