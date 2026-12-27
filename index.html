@@ -468,7 +468,7 @@ function drawFila(){
   if(!run&&!D)D=draft();
   const list=run?[...r.cur,...r.queue]:D.names.map((_,i)=>i),n=list.length;
   const row=(id,p)=>{
-    const name=run?tn(id):D.names[id],hint='Time '+((run?id:p)+1),up=run?p>2:p>0,del=n>4&&p==n-1;
+    const name=run?tn(id):D.names[id],hint=!run?'Time '+(p+1):plain(name)?name:freeName(id),up=run?p>2:p>0,del=n>4&&p==n-1;
     const tag=`<i class="${p<2?'t'+p:''}">${run&&p>1?p-1:p+1}</i>`;
     if(VIEW)return`<div class="team">${tag}<b>${esc(name)}</b></div>`;
     return`<div class="team">${tag}<input id="fT${p}" data-id="${id}" maxlength="30" autocomplete="off" aria-label="Nome: ${esc(name||hint)}" placeholder="${hint}" value="${plain(name)?'':esc(name)}">`+
@@ -486,9 +486,20 @@ function drawFila(){
   $('fnote').textContent=run?'':r?'Ao começar, a fila atual é substituída e o placar volta a 0×0.':S.sets.length||S.cur[0]+S.cur[1]?'Ao começar, o placar volta a 0×0.':'';
 }
 /* edições na fila que está rodando; prev acompanha para o −1 conseguir reabrir o último jogo */
+const active=()=>[...S.rot.cur,...S.rot.queue];
+/* nome padrão do time i: o número dele ou, se já estiver em uso na fila, o menor livre */
+function freeName(i){
+  const used=active().filter(x=>x!=i).map(tn);
+  if(i<5&&!used.includes('Time '+(i+1)))return'Time '+(i+1);
+  let n=1;while(used.includes('Time '+n))n++;return'Time '+n;
+}
 function addTeam(){
   if(!S.rot||setup){D.names.push('');draftSave();return}
-  push();const r=S.rot,i=r.teams.push('Time '+(r.teams.length+1))-1;r.queue.push(i);if(r.prev)r.prev.queue.push(i);
+  push();const r=S.rot,on=active();
+  /* reaproveita o lugar de quem saiu, menos o de time com nome próprio que está no histórico */
+  let i=r.teams.findIndex((n,k)=>!on.includes(k)&&(plain(n)||!r.games.some(g=>g.a==k||g.b==k)));
+  if(i<0)i=r.teams.length;
+  r.teams[i]=freeName(i);r.queue.push(i);if(r.prev)r.prev.queue.push(i);
 }
 function delTeam(p){
   if(!S.rot||setup){D.names.splice(p,1);draftSave();return}
@@ -503,7 +514,7 @@ const fDone=()=>{drawFila();if(S.rot&&!setup){draw();save()}};
 $('frows').oninput=e=>{
   const i=+e.target.dataset.id,v=e.target.value.trim().slice(0,30),r=S.rot;
   if(!r||setup){D.names[i]=v;draftSave();return}
-  r.teams[i]=v||'Time '+(i+1);
+  r.teams[i]=v||freeName(i);
   const g=S.done?[r.games.at(-1)?.a,r.games.at(-1)?.b]:r.cur;[0,1].forEach(t=>{if(g[t]===i)S.names[t]=r.teams[i]});
   draw();save();
 };
