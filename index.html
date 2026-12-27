@@ -78,7 +78,7 @@ label{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
 .link{user-select:all;-webkit-user-select:all;background:#121212;border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere;color:#ddd}
 .linkrow{display:flex;gap:8px;align-items:stretch;margin-top:12px}.linkrow .link{flex:1;display:flex;align-items:center;line-height:1.35}
 #live .linkrow button{width:auto;flex:none;margin:0;min-width:92px}
-#live .linkrow input{flex:1;letter-spacing:.12em;text-transform:uppercase}#ltv .sub{margin:14px 0 6px}#ltv h3{margin-top:16px}#ltv ol{margin:6px 0 4px;padding-left:22px;color:#ddd;line-height:1.5}#ltv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#bbb;margin-top:8px}#ltv summary::before{content:"+";width:22px}#ltv details[open] summary::before{content:"−"}#live .linkrow+button{margin-top:10px}#live svg{width:20px;height:20px}#live .top svg{width:30px;height:30px}
+#live svg{width:20px;height:20px}#live .top svg{width:30px;height:30px}
 #live h3{font-size:16px;margin:0 0 4px}#live label{color:#bbb;font-weight:500;margin:0 0 6px}
 #lmark{border-top:1px solid #333;margin-top:18px;padding-top:14px}#live .pri svg{width:20px;height:20px}
 #lend{border-top:1px solid #333;margin-top:18px;padding-top:4px;display:flex;gap:8px}#lend button{flex:1 1 0;padding:0 8px}#live #lstop{color:#ff8577}
@@ -310,7 +310,6 @@ body{height:100dvh}
     <div class="linkrow"><span class="link" id="llink"></span><button id="lcopy">Copiar</button></div>
     <button id="lsend" class="pri"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Enviar link</button>
     <a id="lzap" class="pri" target="_blank" rel="noopener">Enviar no WhatsApp</a>
-    <button id="ltvb"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>Mostrar na TV</button>
   </div>
   <div id="lmark">
     <h3 id="lmt">Quem está marcando</h3>
@@ -324,20 +323,6 @@ body{height:100dvh}
     <img id="lqr" alt="QR Code para assumir a marcação">
     <button id="lpcopy">Copiar link da marcação</button>
     <button id="lback">Voltar</button>
-  </div>
-  <div id="ltv" hidden>
-    <button id="lcast" class="pri" hidden>Transmitir por Cast</button>
-    <h3>Espelhar este aparelho</h3>
-    <ol id="ltvs"></ol>
-    <a id="ltva" target="_blank" rel="noopener">Abrir só o placar</a>
-    <button id="ltvx">Parar de mostrar na TV</button>
-    <details id="ltvd"><summary>Usar o navegador da TV</summary>
-      <p class="sub">Abra na TV:</p>
-      <p class="link" id="ltvu"></p>
-      <p class="sub">Aponte a câmera deste celular para o QR Code da TV, ou digite o código que aparece nela:</p>
-      <div class="linkrow"><input id="ltvc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da TV" placeholder="Código"><button id="ltvgo" class="pri">Mostrar</button></div>
-    </details>
-    <button id="ltvback">Voltar</button>
   </div>
   <p id="lerr" role="status"></p>
   <div id="lend"><button id="lhome">Início</button><button id="lstop">Encerrar</button></div>
@@ -668,13 +653,13 @@ const DEV=store.get(DKEY)||newKey();store.set(DKEY,DEV);
 /* room: {id,k,novo?,next?,flip?} quando este celular marca; novo: ainda não chegou ao Firebase; next é a chave nova ainda não confirmada */
 let room=null,link='',busy=false,dirty=false,off=null,retry=null;
 /* de quem este celular acompanha: último texto, hora do último sinal, nome, desfazer, chave recebida por QR */
-let raw=null,seen=0,first=true,who='',lastU=[],offer='',passing=false,tvp=false,ended=false;
+let raw=null,seen=0,first=true,who='',lastU=[],offer='',passing=false,ended=false;
 try{room=JSON.parse(store.get(RKEY))}catch(e){}
 if(room){flip=!!room.flip;room.next??=newKey()} /* ao reabrir, um QR que tenha ficado na tela perde o valor */
 const VER=KEY+'-versao';let ver=store.get(VER);
 const touch=()=>{store.set(VER,Date.now()+'-'+rnd(4,'abcdefgh'));ver=store.get(VER)};
 const keep=()=>{store.set(RKEY,room?JSON.stringify(room):null);touch()};
-/* o QR Code da TV abre outra aba: a aba que ficou para trás pega o jogo salvo antes de enviar ou marcar */
+/* o mesmo jogo aberto em duas abas do celular: a aba que ficou para trás pega o jogo salvo antes de enviar ou marcar */
 function sync(){
   if(VIEW||!room||store.get(VER)===ver)return;ver=store.get(VER);
   let rm,j;try{rm=JSON.parse(store.get(RKEY));j=JSON.parse(store.get(KEY))}catch(e){}
@@ -730,7 +715,7 @@ async function pub(){
   if(!room||VIEW)return;
   if(busy){dirty=true;return}
   busy=true;dirty=false;clearTimeout(retry);const m=room;let ok=false,denied=false;
-  try{if(m.novo)await born(m);await attempt(m,pack());ok=true;if(m.novo){delete m.novo;const v=tvGet();if(v?.go)cast(v.id,m.id).catch(()=>{})}}catch(e){denied=!!e.denied;if(denied&&m.novo){denied=false;renew(m)}}
+  try{if(m.novo)await born(m);await attempt(m,pack());ok=true;delete m.novo}catch(e){denied=!!e.denied;if(denied&&m.novo){denied=false;renew(m)}}
   busy=false;if(room!==m){if(room)pub();return}
   if(denied){lost();return}
   if(ok)keep();
@@ -784,7 +769,7 @@ function watch(id,key,side){
   offer=key||'';setHash('#'+id);
   if(VIEW!=id){
     hush();clearTimeout(retry);mine={S,undo,room};room=null;
-    VIEW=id;store.set(LKEY,id);link='wait';flip=!!side;tm=null;undo=[];raw=null;first=true;seen=0;who='';ended=false;
+    VIEW=id;link='wait';flip=!!side;tm=null;undo=[];raw=null;first=true;seen=0;who='';ended=false;
     if(side===undefined){S=null;S=fresh(fix({}));S.names=['…','…']}else S=clean(S);
     show(false);document.body.classList.add('view');draw();showT();awake();
     off=listen(id,x=>{if(VIEW==id)got(x)},ok=>{if(VIEW==id&&link!='none'){link=ok?'on':'wait';drawLive()}});
@@ -826,9 +811,9 @@ function drawLive(){
     :link=='on'?'Marcando':'Marcando · enviando…';
   if($('livet').textContent!=txt)$('livet').textContent=txt;
   $('liveb').className=link=='wait'||(VIEW&&!fim&&mute)?'wait':link=='on'&&!fim?'on':'';
-  $('lpass').hidden=!passing;$('ltv').hidden=!tvp;$('ltit').textContent=passing?'Passar a marcação':tvp?'Mostrar na TV':'Jogo ao vivo';
-  $('lvs').hidden=$('lend').hidden=passing||tvp;$('lshare').hidden=passing||tvp||cc||link=='none';$('lico').style.display=cc||link=='none'?'none':'';
-  $('lmark').hidden=passing||tvp||!!VIEW&&!cc;$('lmt').hidden=cc;$('lgive').hidden=$('lstop').hidden=!!VIEW;$('lclaim').hidden=!cc;$('lwarn').hidden=!(cc&&mine?.S);
+  $('lpass').hidden=!passing;$('ltit').textContent=passing?'Passar a marcação':'Jogo ao vivo';
+  $('lvs').hidden=$('lend').hidden=passing;$('lshare').hidden=passing||cc||link=='none';$('lico').style.display=cc||link=='none'?'none':'';
+  $('lmark').hidden=passing||!!VIEW&&!cc;$('lmt').hidden=cc;$('lgive').hidden=$('lstop').hidden=!!VIEW;$('lclaim').hidden=!cc;$('lwarn').hidden=!(cc&&mine?.S);
   $('who').textContent=VIEW&&link=='on'&&!fim&&who?'Marcando: '+who:'';
   if(VIEW){
     $('lvs').textContent=fim?'Esta competição foi encerrada.':link=='none'?'Este link ainda não tem jogo. Se ele acabou de ser criado, espere o celular que marca ter internet.':link=='wait'?'Conectando…':
@@ -862,50 +847,9 @@ $('lgive').onclick=()=>{
 function endPass(){if(!passing)return;passing=false;$('lqr').removeAttribute('src');if(room){room.next=newKey();keep();pub()}drawLive()}
 $('lback').onclick=()=>{say('');endPass()};
 $('lpcopy').onclick=()=>copy(passLink(),$('lpcopy'));
-$('live').addEventListener('close',()=>{endPass();tvp=false});
-/* ---------- TV: a página tv/ mostra um código; o celular grava nesse canal qual jogo ela deve exibir ---------- */
-const VKEY=KEY+'-tv',LKEY=KEY+'-visto';
-const tvGet=()=>{try{const v=JSON.parse(store.get(VKEY));return v&&Date.now()-v.t<432e5?v:null}catch(e){return null}};
-async function cast(tv,go){
-  const v=tvGet(),k=v?.id==tv?v.k:newKey();
-  await send(tv,{k},JSON.stringify({v:2,tv:1,go}));
-  store.set(VKEY,JSON.stringify({id:tv,k,go,t:Date.now()})); // guarda a chave mesmo ao parar, para poder voltar na hora
-}
-async function toTV(tv,go){
-  try{await cast(tv,go);say(go?'Enviado. O placar aparece na TV em instantes.':'A TV voltou para o QR Code.');return true}
-  catch(e){say(e.denied?'Outro celular acabou de usar esta TV. Espere 2 minutos e tente de novo.':'Não consegui conectar. Confira a internet e tente de novo.')}
-}
-{
-  const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
-  $('ltvs').innerHTML=(ios?['Abra a Central de Controle e toque em <b>Espelhar Tela</b>.','Escolha a TV.','Volte ao placar e deite o celular.']
-    :/Android/.test(ua)?['Abra os ajustes rápidos e toque em <b>Transmitir</b> ou <b>Smart View</b>.','Escolha a TV.','Volte ao placar e deite o celular.']
-    :['No menu do Chrome, escolha <b>Transmitir</b>.','Escolha a TV.']).map(x=>'<li>'+x+'</li>').join('');
-}
-const tvPage=()=>new URL('tv/#'+(VIEW||room.id),base()).href;
-let avail=null;
-const tvUI=()=>{
-  $('ltvx').hidden=!tvGet()?.go;$('ltva').href=tvPage();$('lcast').hidden=!avail?.value;
-  /* Cast pelo próprio navegador (Presentation API): só aparece se houver um aparelho por perto */
-  if(!avail&&window.PresentationRequest)try{new PresentationRequest([tvPage()]).getAvailability().then(a=>{avail=a;a.onchange=tvUI;$('lcast').hidden=!a.value},()=>{})}catch(e){}
-};
-$('lcast').onclick=()=>{try{new PresentationRequest([tvPage()]).start().then(()=>say('Transmitindo para a TV.'),e=>{if(e.name!='NotAllowedError'&&e.name!='AbortError')say('Não consegui transmitir para essa TV. Tente espelhar a tela.')})}catch(e){say('Este navegador não transmite por Cast.')}};
-$('ltvu').textContent=(location.origin+location.pathname).replace(/^https?:\/\//,'').replace(/[^/]*$/,'')+'tv';
-$('ltvb').onclick=()=>{say('');tvp=true;$('ltvc').value='';$('ltvd').open=false;tvUI();drawLive()};
-$('ltvback').onclick=()=>{say('');tvp=false;drawLive()};
-$('ltvgo').onclick=async()=>{const c=$('ltvc').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){say('O código da TV tem 5 letras ou números.');return}
-  $('ltvgo').disabled=true;await toTV(c,VIEW||room.id);$('ltvgo').disabled=false;tvUI()};
-$('ltvc').onkeydown=e=>{if(e.key=='Enter')$('ltvgo').click()};
-$('ltvx').onclick=async()=>{const v=tvGet();if(v)await toTV(v.id,'');tvUI()};
-/* chegou pelo QR Code da TV: usa o jogo que este celular marca ou o último que ele abriu */
-function fromTV(tv){
-  const my=VIEW?mine.room:room,id=my?.id||store.get(LKEY);
-  if(!id){goHome();$('hmsg').textContent='Crie a competição neste celular e aponte a câmera para a TV de novo.';return}
-  if(my)goMark();else watch(id,'');
-  tvp=true;$('ltvc').value=tv;$('ltvd').open=true;tvUI();drawLive();say('Conectando à TV…');open($('live'));toTV(tv,id).then(tvUI);
-}
+$('live').addEventListener('close',endPass);
 function route(){
-  const h=hashLive(),my=VIEW?mine.room:room,tv=/^#tv-([A-Z0-9]{5})$/i.exec(location.hash);
-  if(tv){fromTV(tv[1].toUpperCase());return}
+  const h=hashLive(),my=VIEW?mine.room:room;
   if(!h)goHome();else if(my&&my.id==h.id)goMark();else watch(h.id,h.key);
 }
 addEventListener('hashchange',route);
