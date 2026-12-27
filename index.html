@@ -74,9 +74,14 @@ label{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
 .row button{padding:0 18px;background:var(--panel);font-weight:600}
 .row .pri{background:var(--ui);color:#fff}
 #bar{grid-area:bar;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
-#shareb{background:var(--panel);padding:0 14px;font-weight:600;font-size:15px;gap:8px;flex:none}#shareb svg{width:20px;height:20px}
-@media(max-width:360px),(max-height:520px) and (orientation:landscape){#shareb span{display:none}}
-.link{user-select:all;-webkit-user-select:all;background:#121212;border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere;color:#ddd;margin:10px 0 0}
+#liveb svg{width:18px;height:18px;margin-left:4px;flex:none}
+.link{user-select:all;-webkit-user-select:all;background:#121212;border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere;color:#ddd}
+.linkrow{display:flex;gap:8px;align-items:stretch;margin-top:12px}.linkrow .link{flex:1;display:flex;align-items:center;line-height:1.35}
+#live .linkrow button{width:auto;flex:none;margin:0;min-width:92px}
+#live h3{font-size:16px;margin:0 0 4px}#live label{color:#bbb;font-weight:500;margin:0 0 6px}
+#lmark{border-top:1px solid #333;margin-top:18px;padding-top:14px}#live .pri svg{width:20px;height:20px}
+#lend{border-top:1px solid #333;margin-top:18px;padding-top:4px;display:flex;gap:8px}#lend button{flex:1 1 0;padding:0 8px}#live #lstop{color:#ff8577}
+#live #lstop.sure{background:#c23b2c;color:#fff}
 body:not(.home)>#home,.home main,.home>small,.home #timer{display:none!important}
 #home{width:100%;max-width:560px;margin:0 auto;padding:12px 16px 0}
 #home h1{font-size:25px;line-height:1.2;margin:0 0 10px}
@@ -107,11 +112,11 @@ body:not(.home)>#home,.home main,.home>small,.home #timer{display:none!important
 #liveb i{width:10px;height:10px;border-radius:50%;background:#777;flex:none}
 #liveb.on i{background:#35c46a}#liveb.wait i{background:var(--sun)}
 #live input{font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:10px;padding:0 12px;background:var(--panel);color:var(--ink);border:1px solid #3a3a3a}
-#live button,#live a{background:var(--panel);font-weight:600;padding:0 16px;width:100%;margin-top:10px}
+#live button,#live a{gap:8px;background:var(--panel);font-weight:600;padding:0 16px;width:100%;margin-top:10px}
 #live a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;color:inherit;text-decoration:none}
+#live .top button{width:44px;margin:0;padding:0;background:none}
 #live .pri{background:var(--ui);color:#fff}
 #lqr{display:block;width:min(100%,250px);margin:12px auto;border-radius:12px;background:#fff;image-rendering:pixelated}
-#lnamew{margin-bottom:14px}
 #lerr{color:var(--sun);margin:10px 0 0}#lerr:empty{display:none}
 [hidden]{display:none!important}
 .view .ctl,.view #undo,.view #srv,.view #creset,.view #rset,.view #cfgb,.view #nextg,.view #tend,.view small,.view #fadd,.view #fmode,.view #fila .foot{display:none}
@@ -180,7 +185,7 @@ body{height:100dvh}
   #clk{justify-self:end}#clk svg{display:none}
   #clock{font-size:22px;padding:0 8px;min-height:40px;border-radius:10px}
   .sb{font-size:24px;border-radius:10px;padding:8px 8px 6px}
-  #liveb{min-height:36px;font-size:13px;padding:0 12px}#shareb{min-height:36px;padding:0}#shareb svg{width:18px;height:18px}
+  #liveb{min-height:36px;font-size:13px;padding:0 12px}
   #tools{grid-template-columns:repeat(4,44px);gap:0 4px}#tools button{min-height:40px}
   #tools svg{width:24px;height:24px}
   .box{min-height:0;max-height:none}
@@ -221,7 +226,7 @@ body{height:100dvh}
   <div class="end"><p class="sub" id="hnote"></p><button id="hnew" class="pri">Criar competição</button></div>
 </section>
 <main id="main">
-  <div id="bar"><div id="grp"></div><button id="liveb"><i></i><span id="livet">Ao vivo</span></button><button id="shareb" aria-label="Compartilhar o link do jogo"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Compartilhar</span></button></div>
+  <div id="bar"><div id="grp"></div><button id="liveb"><i></i><span id="livet">Ao vivo</span><svg id="lico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button></div>
   <div class="na"><input class="name" id="n0" aria-label="Nome do time vermelho" value="Time visitante"></div>
   <div class="nb"><input class="name" id="n1" aria-label="Nome do time azul" value="Time da casa"></div>
 
@@ -297,21 +302,20 @@ body{height:100dvh}
 </dialog>
 
 <dialog id="live">
-  <h2>Jogo ao vivo</h2>
-  <div id="lmark" hidden>
-    <p class="sub">Envie este link. Quem abrir só acompanha; quem marca é este celular.</p>
-    <p class="link" id="llink"></p>
+  <form method="dialog" class="top"><h2 id="ltit">Jogo ao vivo</h2><button aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+  <p class="sub" id="lvs"></p>
+  <p class="sub" id="lwarn" hidden>A competição que estava aberta neste celular será substituída.</p>
+  <div id="lshare">
+    <div class="linkrow"><span class="link" id="llink"></span><button id="lcopy">Copiar</button></div>
+    <button id="lsend" class="pri"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Enviar link</button>
     <a id="lzap" class="pri" target="_blank" rel="noopener">Enviar no WhatsApp</a>
-    <button id="lcopy">Copiar link</button>
-    <button id="lgive">Passar a marcação</button>
   </div>
-  <div id="lnamew">
-    <label for="lname">Seu nome (aparece para quem acompanha)</label>
+  <div id="lmark">
+    <h3 id="lmt">Quem está marcando</h3>
+    <label for="lname">Seu nome, para quem acompanha</label>
     <input id="lname" maxlength="20" autocomplete="off" placeholder="Opcional">
-  </div>
-  <div id="lmark2" hidden>
-    <button class="gohome">Ir para o início</button>
-    <button id="lstop">Encerrar competição</button>
+    <button class="pri" id="lclaim" hidden>Assumir a marcação</button>
+    <button id="lgive">Passar para outro celular</button>
   </div>
   <div id="lpass" hidden>
     <p class="sub">Aponte a câmera do outro celular para o código e toque em <b>Assumir a marcação</b>. Ele só vale enquanto esta tela estiver aberta.</p>
@@ -319,14 +323,8 @@ body{height:100dvh}
     <button id="lpcopy">Copiar link da marcação</button>
     <button id="lback">Voltar</button>
   </div>
-  <div id="lview" hidden>
-    <p class="sub" id="lvs"></p>
-    <p class="sub" id="lwarn" hidden>A competição que estava aberta neste celular será substituída.</p>
-    <button class="pri" id="lclaim" hidden>Assumir a marcação</button>
-    <button class="gohome" id="lleave">Ir para o início</button>
-  </div>
   <p id="lerr" role="status"></p>
-  <form method="dialog"><button>Fechar</button></form>
+  <div id="lend"><button id="lhome">Início</button><button id="lstop">Encerrar</button></div>
 </dialog>
 
 <dialog id="fila">
@@ -801,32 +799,33 @@ function drawLive(){
     :link=='on'?'Marcando':'Marcando · enviando…';
   if($('livet').textContent!=txt)$('livet').textContent=txt;
   $('liveb').className=link=='wait'||(VIEW&&!fim&&mute)?'wait':link=='on'&&!fim?'on':'';
-  $('lmark').hidden=$('lmark2').hidden=!room||passing;$('lpass').hidden=!passing;$('lview').hidden=!VIEW;
-  $('lnamew').hidden=passing||!!VIEW&&!cc;
+  $('lpass').hidden=!passing;$('ltit').textContent=passing?'Passar a marcação':'Jogo ao vivo';
+  $('lvs').hidden=$('lend').hidden=passing;$('lshare').hidden=passing||cc||link=='none';$('lico').style.display=cc||link=='none'?'none':'';
+  $('lmark').hidden=passing||!!VIEW&&!cc;$('lmt').hidden=cc;$('lgive').hidden=$('lstop').hidden=!!VIEW;$('lclaim').hidden=!cc;$('lwarn').hidden=!(cc&&mine?.S);
   $('who').textContent=VIEW&&link=='on'&&!fim&&who?'Marcando: '+who:'';
   if(VIEW){
     $('lvs').textContent=fim?'Esta competição foi encerrada.':link=='none'?'Este link ainda não tem jogo. Se ele acabou de ser criado, espere o celular que marca ter internet.':link=='wait'?'Conectando…':
       offer?'Você recebeu a marcação deste jogo. Ao assumir, este celular marca e o anterior passa a só acompanhar.':
       cc?`Quem marcava está sem sinal há ${secs(q)}. Você pode assumir e continuar de onde parou.`:
       mute?`Quem marca está sem sinal há ${secs(q)}. Com 2 minutos, qualquer pessoa aqui pode assumir.`:'O placar muda sozinho.';
-    $('lclaim').hidden=!cc;
-    $('lwarn').hidden=!(cc&&mine?.S);
-  }else if(room){$('llink').textContent=roomLink();$('lzap').href='https://wa.me/?text='+encodeURIComponent(invite()+' '+roomLink())}
+  }else $('lvs').textContent='Quem abrir este link acompanha o placar ao vivo.';
+  if(VIEW||room){$('llink').textContent=roomLink().replace(/^https?:\/\//,'');$('lzap').href='https://wa.me/?text='+encodeURIComponent(invite()+' '+roomLink())}
 }
 $('lname').value=store.get(NKEY)||'';
 $('lname').onchange=()=>{store.set(NKEY,myName());pub()};
 const openLive=()=>{say('');sure(false);drawLive();open($('live'))};
 $('liveb').onclick=openLive;
-$('shareb').onclick=()=>{if(navigator.share)navigator.share({text:invite(),url:roomLink()}).catch(()=>{});else if(VIEW)copy(roomLink()).then(()=>open($('live')));else openLive()};
+$('lsend').hidden=!navigator.share;$('lzap').hidden=!!navigator.share;
+$('lsend').onclick=()=>navigator.share({text:invite(),url:roomLink()}).catch(()=>{});
 /* encerrar pede um segundo toque */
 let sured=false;
-const sure=v=>{sured=v;$('lstop').textContent=v?'Toque de novo para encerrar':'Encerrar competição'};
+const sure=v=>{sured=v;$('lstop').textContent=v?'Toque de novo':'Encerrar';$('lstop').classList.toggle('sure',v);if(v)say('Encerrar a competição para todos? O placar deste celular é apagado.')};
 async function bye(m,text){if(m.novo)return;for(let i=0;i<5;i++){try{await attempt(m,text);return}catch(e){if(e.denied)return;await new Promise(f=>setTimeout(f,4000))}}}
 $('lstop').onclick=()=>{if(!sured){sure(true);return}const m=room,text=pack(true);drop();goHome();bye(m,text)};
-document.querySelectorAll('.gohome').forEach(b=>b.onclick=()=>{history.pushState(null,'',location.pathname+location.search);goHome()});
+$('lhome').onclick=()=>{history.pushState(null,'',location.pathname+location.search);goHome()};
 $('lclaim').onclick=claim;
-const copy=t=>navigator.clipboard.writeText(t).then(()=>say('Link copiado.'),()=>say('Copie este link: '+t));
-$('lcopy').onclick=()=>copy(roomLink());
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>{const o=b.dataset.t??=b.textContent;b.textContent='Copiado ✓';setTimeout(()=>b.textContent=o,2000)},()=>say('Copie este link: '+t));
+$('lcopy').onclick=()=>copy(roomLink(),$('lcopy'));
 /* o QR leva a chave atual; ao sair desta tela a chave é trocada e o QR deixa de valer */
 $('lgive').onclick=()=>{
   if(link!='on'||room.next||busy&&dirty){say('Aguarde o placar terminar de enviar e tente de novo.');return}
@@ -835,7 +834,7 @@ $('lgive').onclick=()=>{
 };
 function endPass(){if(!passing)return;passing=false;$('lqr').removeAttribute('src');if(room){room.next=newKey();keep();pub()}drawLive()}
 $('lback').onclick=()=>{say('');endPass()};
-$('lpcopy').onclick=()=>copy(passLink());
+$('lpcopy').onclick=()=>copy(passLink(),$('lpcopy'));
 $('live').addEventListener('close',endPass);
 function route(){
   const h=hashLive(),my=VIEW?mine.room:room;
