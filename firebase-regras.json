@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "jogos": {
+      "$id": {
+        ".read": true,
+        ".write": "newData.exists() && newData.parent().parent().child('provas').child($id).child('t').val() === now",
+        ".validate": "$id.matches(/^[A-Z0-9]{5}$/) && newData.hasChildren(['s', 't'])",
+        "s": { ".validate": "newData.isString() && newData.val().length < 20000" },
+        "t": { ".validate": "newData.val() === now" },
+        "$outro": { ".validate": false }
+      }
+    },
+    "provas": {
+      "$id": {
+        ".write": "newData.exists() && (!data.exists() || data.child('k').val() === newData.child('k').val() || data.child('k').val() === newData.child('a').val() || data.child('t').val() < now - 120000)",
+        ".validate": "newData.hasChildren(['k', 't'])",
+        "k": { ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length < 80" },
+        "a": { ".validate": "newData.isString() && newData.val().length < 80" },
+        "t": { ".validate": "newData.val() === now" },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}
