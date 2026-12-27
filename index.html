@@ -18,7 +18,7 @@
 html,body{height:100%}
 body{margin:0;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:manipulation;user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:12px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .seg{font-family:Seg,"Courier New",monospace;font-variant-numeric:tabular-nums}
@@ -69,7 +69,6 @@ dialog{border:0;border-radius:18px;background:#1e1e1e;color:var(--ink);padding:2
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 8px;font-size:24px}
 label{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
-select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:10px;padding:0 10px;background:var(--panel);color:var(--ink);border:1px solid #3a3a3a}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
 .row button{padding:0 18px;background:var(--panel);font-weight:600}
 .row .pri{background:var(--b);color:#fff}
@@ -104,7 +103,11 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:10px
 .team input::placeholder{color:#b5b5b5}.team b{padding:6px 0;overflow-wrap:anywhere}
 .team button{flex:none;background:var(--panel)}.team svg{width:20px;height:20px}
 #fadd{width:100%;border:1px dashed #555;color:#ccc;font-weight:600;font-size:15px}
-#fila fieldset{border:0;padding:0;margin:18px 0 0}#fila legend{padding:0;font-weight:600;font-size:15px;margin-bottom:6px}
+fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}#cfg fieldset{margin:0}#cfg legend{margin-bottom:4px}.grid{display:grid;gap:10px 20px}
+@media(max-width:360px){.opts span{font-size:14px;white-space:nowrap}}
+.opts.n3{grid-template-columns:repeat(3,1fr)}.opts.n5{grid-template-columns:repeat(5,1fr)}#cSrv label:first-child input:checked+span{background:var(--r)}
+@media(min-width:640px){#cfg{max-width:680px;width:92vw}.grid{grid-template-columns:1fr 1fr}}
+legend{padding:0;font-weight:600;font-size:15px;margin-bottom:6px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border-radius:12px;padding:4px}
 .opts label{margin:0;position:relative;cursor:pointer}.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
 .opts span{display:grid;place-items:center;min-height:42px;border-radius:9px;font-weight:600;color:#bbb}
@@ -229,23 +232,17 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
 
 <dialog id="cfg">
   <form method="dialog">
-    <h2>Nova partida</h2>
-    <p class="sub" id="rtxt"></p>
-    <label for="cMod">Modalidade</label>
-    <select id="cMod"><option value="dupla">Dupla (2×2)</option><option value="quarteto">Quarteto (4×4)</option></select>
-    <label for="cBest">Formato</label>
-    <select id="cBest"><option value="3">Melhor de 3 sets</option><option value="1">Set único</option></select>
-    <label for="cPts">Pontos por set</label>
-    <select id="cPts"><option value="25">25 pontos</option><option value="21">21 pontos</option><option value="18">18 pontos</option><option value="15">15 pontos</option><option value="12">12 pontos</option></select>
-    <label for="cTie">Tie-break (3º set)</label>
-    <select id="cTie"><option value="15">15 pontos</option><option value="11">11 pontos</option></select>
-    <label for="cSrv">Quem saca primeiro</label>
-    <select id="cSrv"><option value="0">Time vermelho</option><option value="1">Time azul</option></select>
-    <label for="cTos">Pedidos de tempo por set</label>
-    <select id="cTos"><option value="1">1 por time</option><option value="2">2 por time</option><option value="0">Sem pedidos de tempo</option></select>
-    <label for="cSw">Troca de lado</label>
-    <select id="cSw"><option value="7">A cada 7 pontos (5 no tie-break)</option><option value="set">Só no fim de cada set</option></select>
-    <div class="row"><button value="cancel">Cancelar</button><button class="pri" value="ok">Começar</button></div>
+    <div class="top"><h2>Nova partida</h2><button value="cancel" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="grid">
+    <fieldset id="cMod"><legend>Modalidade</legend><div class="opts n2"><label><input type="radio" name="mod" value="dupla"><span>Dupla</span></label><label><input type="radio" name="mod" value="quarteto"><span>Quarteto</span></label></div></fieldset>
+    <fieldset id="cBest"><legend>Formato</legend><div class="opts n2"><label><input type="radio" name="best" value="1"><span>Set único</span></label><label><input type="radio" name="best" value="3"><span>Melhor de 3</span></label></div></fieldset>
+    <fieldset id="cPts"><legend>Pontos por set</legend><div class="opts n5"><label><input type="radio" name="pts" value="12"><span>12</span></label><label><input type="radio" name="pts" value="15"><span>15</span></label><label><input type="radio" name="pts" value="18"><span>18</span></label><label><input type="radio" name="pts" value="21"><span>21</span></label><label><input type="radio" name="pts" value="25"><span>25</span></label></div></fieldset>
+    <fieldset id="cTie"><legend>Pontos no 3º set (tie-break)</legend><div class="opts n2"><label><input type="radio" name="tie" value="11"><span>11</span></label><label><input type="radio" name="tie" value="15"><span>15</span></label></div></fieldset>
+    <fieldset id="cSw"><legend>Troca de lado</legend><div class="opts n2"><label><input type="radio" name="sw" value="set"><span>No fim do set</span></label><label><input type="radio" name="sw" value="7"><span>A cada 7 pontos</span></label></div></fieldset>
+    <fieldset id="cTos"><legend>Pedidos de tempo por set</legend><div class="opts n3"><label><input type="radio" name="tos" value="0"><span>Sem</span></label><label><input type="radio" name="tos" value="1"><span>1 por time</span></label><label><input type="radio" name="tos" value="2"><span>2 por time</span></label></div></fieldset>
+    <fieldset id="cSrv"><legend>Quem saca primeiro</legend><div class="opts n2"><label><input type="radio" name="srv" value="0"><span>Vermelho</span></label><label><input type="radio" name="srv" value="1"><span>Azul</span></label></div></fieldset>
+    </div>
+    <div class="foot"><p class="sub" id="cnote"></p><button class="pri" value="ok">Começar partida</button></div>
   </form>
 </dialog>
 
@@ -423,7 +420,6 @@ function draw(pop){
   }
   $('setn').textContent=MOD[S.cfg.mod]+' · '+(S.done?'Fim de jogo':(isTie()?'Tie-break':setNo()+'º set')+' · até '+target());
   $('trocas').textContent=S.done?'':every()?`Próxima troca de lado com ${nextSwap()} pontos somados`:S.cfg.best==1?'':'Troca de lado no fim de cada set';
-  rules();
   $('hist').innerHTML=S.sets.map((s,i)=>`<span class="chip">${i+1}º set ${s[0]}×${s[1]}</span>`).join('');
   $('undo').disabled=!undo.length;
   drawRot();
@@ -523,15 +519,21 @@ $('fgo').onclick=()=>{
   draftSave();push();S.rot=rotNew(D.names.map((n,i)=>n||'Time '+(i+1)),D.mode);S=fresh(S.cfg);setup=false;endT();draw();save();$('fila').close();
 };
 const F=['mod','best','pts','tie','srv','tos','sw'],cid=k=>'c'+k[0].toUpperCase()+k.slice(1);
-$('cfgb').onclick=()=>{F.forEach(k=>$(cid(k)).value=S.cfg[k]);open($('cfg'))};
-function rules(){const c=S.cfg,q=c.mod=='quarteto';$('rtxt').textContent=`Regras atuais: ${MOD[c.mod]} (${q?'4×4':'2×2'}), ${c.best==3?'melhor de 3 sets':'set único'}. Sets até ${c.pts} pontos${c.best==3?` e tie-break (3º set) até ${c.tie}`:''}, sempre com 2 de vantagem. ${c.sw=='7'?'Troca de lado a cada 7 pontos somados (5 no tie-break).':c.best==1?'Sem troca de lado durante o jogo.':'Troca de lado só no fim de cada set.'} ${c.tos?`${c.tos} pedido${c.tos>1?'s':''} de tempo de 30 s por time em cada set.`:'Sem pedidos de tempo.'} Quem ganha o rally saca.`}
+const pick=(k,v)=>{const q=`#${cid(k)} input`;if(v!==undefined)document.querySelectorAll(q).forEach(e=>e.checked=e.value==String(v));return document.querySelector(q+':checked')?.value};
+const cfgUI=()=>{$('cTie').hidden=pick('best')!='3'};
+$('cfg').onchange=cfgUI;
+$('cfgb').onclick=()=>{
+  F.forEach(k=>pick(k,S.cfg[k]));cfgUI();
+  $('cnote').textContent=!S.done&&(S.sets.length||S.cur[0]+S.cur[1])?'Ao começar, o placar atual volta a 0×0. O Desfazer (↶) traz de volta.':'';
+  open($('cfg'));$('cfg').scrollTop=0;
+};
 $('cfg').addEventListener('close',()=>{
   if($('cfg').returnValue!='ok')return;
-  push();const c={};F.forEach(k=>{const v=$(cid(k)).value;c[k]=isNaN(v)?v:+v});c.sw=String(c.sw);S=fresh(fix(c));
+  push();const c={};F.forEach(k=>{const v=pick(k)??String(DEF[k]);c[k]=isNaN(v)?v:+v});c.sw=String(c.sw);S=fresh(fix(c));
   endT();draw();save();
 });
 addEventListener('keydown',e=>{
-  if(e.target.matches('input,select')||document.querySelector('dialog[open]'))return;
+  if(e.target.matches('input')||document.querySelector('dialog[open]'))return;
   const k=e.key.toLowerCase(),L=S.swapped!==flip?1:0;
   if(k=='a'||k=='arrowleft')point(L);else if(k=='l'||k=='arrowright')point(1-L);
   else if(k=='z')back();
