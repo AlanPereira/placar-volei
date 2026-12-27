@@ -205,9 +205,9 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
   <div id="hcont" hidden><h2>Competição aberta neste celular</h2><p id="hres"></p><button id="hgo" class="alt">Continuar competição</button></div>
   <h1>Criar nova competição</h1>
   <div id="hform">
-  <label for="hG">Nome do grupo ou competição</label>
-  <input class="txt" id="hG" maxlength="40" autocomplete="off">
-  <h2 id="hcl">Cores dos times</h2>
+  <label for="hG">Nome do grupo ou competição (opcional)</label>
+  <input class="txt" id="hG" maxlength="40" autocomplete="off" placeholder="Em branco, criamos um nome">
+  <h2 id="hcl">Cores dos placares</h2>
   <div id="hteams"><div class="tc"><i class="t0"></i><div class="cols" id="hC0" role="radiogroup" aria-label="Cor do time 1"></div></div><div class="tc"><i class="t1"></i><div class="cols" id="hC1" role="radiogroup" aria-label="Cor do time 2"></div></div></div>
   <div class="grid">
     <fieldset id="hMod"><legend>Modalidade</legend><div class="opts n2"><label><input type="radio" name="hmod" value="dupla"><span>Dupla</span></label><label><input type="radio" name="hmod" value="quarteto"><span>Quarteto</span></label></div></fieldset>
@@ -280,7 +280,7 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
   <form method="dialog">
     <div class="top"><h2>Configuração</h2><button value="cancel" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="grid">
-    <fieldset id="cGw"><legend><label for="cG">Nome do grupo ou competição</label></legend><input class="txt" id="cG" maxlength="40" autocomplete="off"></fieldset>
+    <fieldset id="cGw"><legend><label for="cG">Nome do grupo ou competição (opcional)</label></legend><input class="txt" id="cG" maxlength="40" autocomplete="off" placeholder="Em branco, criamos um nome"></fieldset>
     <fieldset class="colw"><legend id="cl0">Cor do time 1</legend><div class="cols" id="cC0"></div></fieldset>
     <fieldset class="colw"><legend id="cl1">Cor do time 2</legend><div class="cols" id="cC1"></div></fieldset>
     <fieldset id="cMod"><legend>Modalidade</legend><div class="opts n2"><label><input type="radio" name="mod" value="dupla"><span>Dupla</span></label><label><input type="radio" name="mod" value="quarteto"><span>Quarteto</span></label></div></fieldset>
@@ -366,7 +366,9 @@ const MOD={dupla:'Dupla',quarteto:'Quarteto'};
 /* cores dos lados: fundo e cor dos números */
 const CORES={vermelho:['#e05444','#fff'],laranja:['#f08a24','#161616'],amarelo:['#f5c52e','#161616'],verde:['#2f9e58','#fff'],azul:['#4a94e8','#fff'],roxo:['#9a68e0','#fff'],rosa:['#f07ab8','#161616'],branco:['#f2f2f2','#161616']},DC=['vermelho','azul'];
 const cap=x=>x[0].toUpperCase()+x.slice(1);
-const GRUPO='Donos da Areia'; /* nome sugerido */
+/* nome automático para quem não informar um; nunca repete o anterior */
+const N1=['Donos','Feras','Craques','Lendas','Turma','Galera','Tropa','Estrelas','Amigos','Clube'],N2=['da Areia','da Praia','da Rede','do Saque','do Bloqueio','da Manchete','do Pôr do Sol'];
+const autoName=old=>{const p=a=>a[Math.random()*a.length|0];let n;do n=p(N1)+' '+p(N2);while(n==old);return n};
 const okC=c=>Array.isArray(c)&&c.length==2&&c[0]!=c[1]&&c.every(x=>Object.hasOwn(CORES,x))?c:[...DC];
 const paint=(el,c)=>c.forEach((x,t)=>{el.style.setProperty('--c'+t,CORES[x][0]);el.style.setProperty('--i'+t,CORES[x][1])});
 /* par de seletores de cor: escolher a cor do outro time troca as duas */
@@ -614,12 +616,12 @@ const cfgCor=colors('c',()=>{});
 $('cfg').onchange=cfgUI;
 $('cfgb').onclick=()=>{
   F.forEach(k=>pick(k,S.cfg[k]));cfgCor.set(S.cores);for(const t of[0,1])$('cl'+t).textContent='Cor de '+S.names[t];
-  $('cG').value=S.grupo||'';$('cG').placeholder=GRUPO;
+  $('cG').value=S.grupo||'';
   cfgUI();open($('cfg'));$('cfg').scrollTop=0;
 };
 $('cfg').addEventListener('close',()=>{
   const how=$('cfg').returnValue;if(how!='ok'&&how!='apply')return;
-  const c=cfgRead();push();S.cores=cfgCor.get();S.grupo=$('cG').value.trim().slice(0,40);
+  const c=cfgRead();push();S.cores=cfgCor.get();S.grupo=$('cG').value.trim().slice(0,40)||autoName(S.grupo);
   if(how=='ok'){S=fresh(c);endT()}
   else{S.to=S.to.map(n=>Math.max(0,c.tos-(S.cfg.tos-n)));S.cfg=c;if(!playing())S.serve=c.srv}
   draw();save();
@@ -856,7 +858,7 @@ const enter=()=>{$('hmsg').textContent='';history.pushState(null,'','#'+room.id)
 const newRoom=()=>{room={id:newId(),k:newKey(),novo:true};link='wait';keep()};
 $('hgo').onclick=()=>{if(!room)newRoom();enter()};
 $('hnew').onclick=()=>{
-  const n=+opt('hfila'),grupo=$('hG').value.trim().slice(0,40)||GRUPO;
+  const n=+opt('hfila'),grupo=$('hG').value.trim().slice(0,40)||autoName(S?.grupo);
   if(room)bye(room,pack(true));
   drop();S=fresh(fix({mod:opt('hmod'),best:+opt('hbest'),pts:+opt('hpts')}));S.cores=homeCor.get();S.names=['Time 1','Time 2'];S.grupo=grupo;
   if(n)S.rot=rotNew(Array.from({length:n},(_,i)=>'Time '+(i+1)),opt('hmode'));
@@ -864,7 +866,7 @@ $('hnew').onclick=()=>{
 };
 {
   let h={};try{h=JSON.parse(store.get(HKEY))||{}}catch(e){}
-  $('hG').value=String(h.grupo||GRUPO).slice(0,40);$('hG').placeholder=GRUPO;
+  $('hG').value=h.grupo=='Donos da Areia'?'':String(h.grupo||'').slice(0,40); /* esse era o nome que vinha preenchido */
   homeCor.set(h.cores);opt('hfila',[4,5].includes(h.fila)?h.fila:0);opt('hmode',FM[h.mode]?h.mode:'ganha');
   opt('hmod',DEF.mod);opt('hbest',DEF.best);opt('hpts',DEF.pts);homeUI();
   /* jogo guardado neste celular, inclusive o de antes de existir o link único */
