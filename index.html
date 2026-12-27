@@ -23,10 +23,10 @@ button:disabled{opacity:.35;cursor:default}
 svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .seg{font-family:Seg,"Courier New",monospace;font-variant-numeric:tabular-nums}
 
-main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(12px,3vw,32px) 16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"na clk nb" "pa mid pb" "ca info cb";gap:clamp(14px,3vw,36px) clamp(12px,2.5vw,34px);align-items:center}
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(12px,3vw,32px) 16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"bar bar bar" "na clk nb" "pa mid pb" "ca info cb";gap:clamp(14px,3vw,36px) clamp(12px,2.5vw,34px);align-items:center}
 .na{grid-area:na}.nb{grid-area:nb}.pa{grid-area:pa}.pb{grid-area:pb}.ca{grid-area:ca}.cb{grid-area:cb}
 #main.sw .na{grid-area:nb}#main.sw .nb{grid-area:na}#main.sw .pa{grid-area:pb}#main.sw .pb{grid-area:pa}#main.sw .ca{grid-area:cb}#main.sw .cb{grid-area:ca}
-.name{font:600 clamp(24px,4.6vw,64px)/1.1 Inter,sans-serif;background:transparent;border:0;width:100%;padding:4px 6px;border-radius:10px;letter-spacing:.01em}
+.name{font:600 clamp(24px,3.8vw,52px)/1.1 Inter,sans-serif;background:transparent;border:0;width:100%;padding:4px 6px;border-radius:10px;letter-spacing:.01em}
 .name{user-select:text;-webkit-user-select:text}.name:hover{background:#ffffff10}
 .na .name,.t0{color:var(--r)}.nb .name,.t1{color:var(--b)}
 .na .name{text-align:right}.nb .name{text-align:left}
@@ -73,7 +73,7 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:10px
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
 .row button{padding:0 18px;background:var(--panel);font-weight:600}
 .row .pri{background:var(--b);color:#fff}
-#bar{display:flex;justify-content:center;padding:6px 12px 0}
+#bar{grid-area:bar;display:flex;justify-content:center}
 #liveb{background:var(--panel);padding:0 16px;font-weight:600;font-size:15px;gap:8px;max-width:100%}
 #liveb i{width:10px;height:10px;border-radius:50%;background:#777;flex:none}
 #liveb.on i{background:#35c46a}#liveb.wait i{background:var(--sun)}
@@ -101,10 +101,9 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
 
 @media(hover:none){small{display:none}}
 @media(max-width:700px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){body{height:100dvh}}
-@media(max-height:520px) and (orientation:landscape){#bar{padding-top:4px}#liveb{min-height:36px;font-size:14px}}
 /* celular em pé */
 @media(max-width:700px) and (orientation:portrait){
-  main{height:auto;min-height:0;padding:10px 12px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"clk clk" "na nb" "pa pb" "ca cb" "mid mid" "info info";gap:10px}
+  main{height:auto;min-height:0;padding:10px 12px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"bar bar" "clk clk" "na nb" "pa pb" "ca cb" "mid mid" "info info";gap:10px}
   #main.sw .na{grid-area:nb}#main.sw .nb{grid-area:na}
   .name,.na .name,.nb .name,#main.sw .na .name,#main.sw .nb .name{text-align:center;font-size:clamp(17px,5.4vw,26px);text-overflow:ellipsis}
   #clk{justify-self:center}#clk svg{width:24px;height:24px}
@@ -120,22 +119,30 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
   #tools svg{width:26px;height:26px}
   #info{font-size:13px}#info #hist{margin-top:4px}
 }
-/* celular deitado */
+/* celular deitado: o centro fica estreito e os blocos usam quase toda a altura */
 @media(max-height:520px) and (orientation:landscape){
-  main{height:auto;min-height:0;padding:8px 12px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px 14px}
-  .name{font-size:clamp(18px,3.4vw,30px);text-overflow:ellipsis}
-  #clk svg{display:none}
-  #clock{font-size:clamp(22px,4.4vw,34px);padding:.2em .35em}
-  .box{aspect-ratio:auto;height:100%}
-  .pts{font-size:min(14vw,34vh)}
-  .serve{top:8px;left:10px;font-size:13px}.flag{bottom:6px}
-  #mid{gap:10px}
-  .sb{font-size:clamp(24px,4vw,36px);border-radius:10px}
-  #tools{grid-template-columns:repeat(4,44px);gap:0 2px}
+  main{height:auto;min-height:0;max-width:none;padding:6px 10px;gap:6px 12px;
+    grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);
+    grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"na clk sets nb" "pa bar bar pb" "pa tools tools pb" "pa info info pb" "ca info info cb"}
+  #mid{display:contents}#sets{grid-area:sets;gap:6px}#tools{grid-area:tools;justify-self:center}
+  .name,.na .name,.nb .name,#main.sw .na .name,#main.sw .nb .name{font-size:clamp(18px,3vw,28px);text-align:center;text-overflow:ellipsis;padding:2px 4px}
+  #clk{justify-self:end}#clk svg{display:none}
+  #clock{font-size:22px;padding:0 8px;min-height:40px;border-radius:10px}
+  .sb{font-size:24px;border-radius:10px;padding:8px 8px 6px}
+  #liveb{min-height:36px;font-size:13px;padding:0 12px}
+  #tools{grid-template-columns:repeat(4,44px);gap:0 4px}#tools button{min-height:40px}
   #tools svg{width:24px;height:24px}
+  .box{aspect-ratio:auto;height:100%;min-height:0;container-type:size}
+  .pts{font-size:min(14vw,34vh);font-size:min(48cqw,70cqh);padding-top:0}
+  .serve{top:8px;left:8px;font-size:0;gap:0}
+  .flag{bottom:4px;font-size:13px}
   .ctl{flex-wrap:nowrap;gap:6px}
-  .ctl button{padding:0 10px;font-size:14px}
-  #info{align-self:center;font-size:13px}#trocas,#hist{display:none}
+  .ctl button{padding:0 14px;font-size:14px;min-height:40px}
+  #info{align-self:center;width:0;min-width:100%;font-size:13px;line-height:1.35}
+  #setn{font-size:14px}#trocas,#hist{display:none}
+  #rot{margin-top:2px}#nextg{min-height:36px;margin-top:4px;padding:0 12px}
+  #rot:not(.end){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 }
 @keyframes blink{50%{opacity:.55}}
 @media(prefers-reduced-motion:no-preference){.pts.pop{animation:pop .22s}@keyframes pop{50%{transform:scale(1.06)}}}
@@ -143,8 +150,8 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
 </style>
 </head>
 <body>
-<div id="bar"><button id="liveb"><i></i><span id="livet">Ao vivo</span></button></div>
 <main id="main">
+  <div id="bar"><button id="liveb"><i></i><span id="livet">Ao vivo</span></button></div>
   <div class="na"><input class="name" id="n0" aria-label="Nome do time vermelho" value="Time visitante"></div>
   <div class="nb"><input class="name" id="n1" aria-label="Nome do time azul" value="Time da casa"></div>
 
@@ -376,11 +383,13 @@ $('clock').onclick=toggleClock;
 $('creset').onclick=()=>{S.clock=0;S.clockOn=null;draw();save()};
 $('rset').onclick=()=>{if(S.done||!(S.cur[0]+S.cur[1]))return;push();S.cur=[0,0];draw();save()};
 $('tend').onclick=endT;
+$('full').hidden=!document.fullscreenEnabled; /* o Safari do iPhone não tem tela cheia para sites */
 $('full').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 const open=d=>{d.returnValue='';try{d.showModal()}catch(e){d.setAttribute('open','')}};
 function drawRot(){
   const r=S.rot,el=$('rot');
   if(!r){el.innerHTML='';return}
+  el.className=S.done?'end':'';
   if(S.done){el.innerHTML=`Próximo jogo: <b>${esc(tn(r.cur[0]))} × ${esc(tn(r.cur[1]))}</b><br><button id="nextg">Começar próximo jogo</button>`;$('nextg').onclick=nextGame;return}
   const st=r.streak.t>=0&&r.cur.includes(r.streak.t)?` · ${esc(tn(r.streak.t))} no 2º jogo seguido`:'';
   el.innerHTML=`${FM[r.mode||'ganha']} · Jogo ${r.games.length+1} · Na fila: <b>${r.queue.map(i=>esc(tn(i))).join(', ')}</b>${st}`;
@@ -513,8 +522,8 @@ function leave(){
 const say=t=>{$('lerr').textContent=t||''};
 const roomLink=()=>(IN_CLAUDE?CLAUDE_LINK:location.href.split('#')[0])+'#v-'+room.id;
 function drawLive(){
-  $('livet').textContent=VIEW?({on:'Acompanhando',wait:'Conectando…',none:'Código não encontrado:',end:'Transmissão encerrada:'})[link]+' '+VIEW
-    :room?(link=='on'?'Marcando ao vivo · '+room.id:'Marcando · enviando…'):'Ao vivo';
+  $('livet').textContent=VIEW?({on:'Acompanhando',wait:'Conectando…',none:'Código não existe ·',end:'Jogo encerrado ·'})[link]+' '+VIEW
+    :room?(link=='on'?'Marcando · '+room.id:'Marcando · enviando…'):'Ao vivo';
   $('liveb').className=link=='on'?'on':link=='wait'?'wait':'';
   $('lhome').hidden=!!(VIEW||room);$('lmark').hidden=!room||!!VIEW;$('lview').hidden=!VIEW;
   if(VIEW)$('lvid').textContent=VIEW;
