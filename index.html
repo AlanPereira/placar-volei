@@ -397,6 +397,13 @@ function rotFinish(side){
 }
 const tn=i=>S.rot.teams[i];
 const won=t=>S.sets.filter(s=>s[t]>s[1-t]).length;
+/* contador pequeno: sets vencidos; com fila e set único, vitórias seguidas do time em quadra */
+const byWins=()=>!!S.rot&&S.cfg.best==1;
+function small(t){
+  if(!byWins())return won(t);
+  const r=S.rot,g=r.games.at(-1),k=S.done?r.prev?.streak:r.streak,i=S.done?(t?g?.b:g?.a):r.cur[t];
+  return won(t)+(k&&k.t===i?k.n:0);
+}
 const setNo=()=>S.sets.length+1;
 const isTie=()=>S.cfg.best==3&&setNo()==3;
 const target=()=>isTie()?S.cfg.tie:S.cfg.pts;
@@ -478,7 +485,7 @@ function draw(pop){
     $('to'+t).textContent=S.to[t];
     document.querySelector(`[data-to="${t}"]`).disabled=S.to[t]<=0||S.done;
     document.querySelector(`[data-to="${t}"]`).hidden=!S.cfg.tos;
-    $('s'+t).textContent=won(t);
+    $('s'+t).textContent=small(t);
     if(document.activeElement!==$('n'+t))$('n'+t).value=S.names[t];
     $('n'+t).readOnly=!!VIEW;$('n'+t).setAttribute('aria-label','Nome do time '+okC(S.cores)[t]);
     document.querySelector(`.box[data-t="${t}"]`).setAttribute('aria-label','Ponto para '+S.names[t]);
@@ -486,6 +493,7 @@ function draw(pop){
   }
   $('setn').textContent=MOD[S.cfg.mod]+' · '+(S.done?'Fim de jogo':(isTie()?'Tie-break':setNo()+'º set')+' · até '+target());
   $('trocas').textContent=S.done?'':every()?`Próxima troca de lado com ${nextSwap()} pontos somados`:S.cfg.best==1?'':'Troca de lado no fim de cada set';
+  $('sets').title=byWins()?'Vitórias seguidas':'Sets vencidos';
   $('hist').innerHTML=S.sets.map((s,i)=>`<span class="chip">${i+1}º set ${s[0]}×${s[1]}</span>`).join('');
   $('undo').disabled=!undo.length;
   $('grp').textContent=S.grupo||'';document.title=S.grupo||'Placar de vôlei de praia';
@@ -516,7 +524,7 @@ function drawRot(){
   if(!r){el.innerHTML='';return}
   el.className=S.done?'end':'';
   if(S.done){el.innerHTML=`Próximo jogo: <b>${esc(tn(r.cur[0]))} × ${esc(tn(r.cur[1]))}</b><br><button id="nextg">Começar próximo jogo</button>`;$('nextg').onclick=nextGame;return}
-  const st=r.streak.t>=0&&r.cur.includes(r.streak.t)?` · ${esc(tn(r.streak.t))} no 2º jogo seguido`:'';
+  const st=!byWins()&&r.streak.t>=0&&r.cur.includes(r.streak.t)?` · ${esc(tn(r.streak.t))} no 2º jogo seguido`:'';
   el.innerHTML=`${FM[r.mode||'ganha']} · Jogo ${r.games.length+1} · Na fila: <b>${r.queue.map(i=>esc(tn(i))).join(', ')}</b>${st}`;
 }
 function nextGame(){push();S=fresh(S.cfg);endT();draw();save()}
