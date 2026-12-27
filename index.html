@@ -202,8 +202,8 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
 <body class="home">
 <section id="home">
   <p id="hmsg" role="status"></p>
-  <div id="hcont" hidden><h2>Jogo aberto neste celular</h2><p id="hres"></p><button id="hgo" class="alt">Continuar jogo</button></div>
-  <h1>Criar novo jogo</h1>
+  <div id="hcont" hidden><h2>Competição aberta neste celular</h2><p id="hres"></p><button id="hgo" class="alt">Continuar competição</button></div>
+  <h1>Criar nova competição</h1>
   <div id="hform">
   <label for="hG">Nome do grupo ou competição</label>
   <input class="txt" id="hG" maxlength="40" autocomplete="off">
@@ -217,7 +217,7 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
     <fieldset id="hBest"><legend>Formato</legend><div class="opts n2"><label><input type="radio" name="hbest" value="1"><span>Set único</span></label><label><input type="radio" name="hbest" value="3"><span>Melhor de 3</span></label></div></fieldset>
   </div>
   </div>
-  <div class="end"><p class="sub" id="hnote"></p><button id="hnew" class="pri">Criar jogo</button></div>
+  <div class="end"><p class="sub" id="hnote"></p><button id="hnew" class="pri">Criar competição</button></div>
 </section>
 <main id="main">
   <div id="bar"><div id="grp"></div><button id="liveb"><i></i><span id="livet">Ao vivo</span></button><button id="shareb" aria-label="Compartilhar o link do jogo"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Compartilhar</span></button></div>
@@ -310,7 +310,7 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
   </div>
   <div id="lmark2" hidden>
     <button class="gohome">Ir para o início</button>
-    <button id="lstop">Encerrar jogo</button>
+    <button id="lstop">Encerrar competição</button>
   </div>
   <div id="lpass" hidden>
     <p class="sub">Aponte a câmera do outro celular para o código e toque em <b>Assumir a marcação</b>. Ele só vale enquanto esta tela estiver aberta.</p>
@@ -320,7 +320,7 @@ small{color:var(--muted);text-align:center;padding:0 16px 14px;display:block;fon
   </div>
   <div id="lview" hidden>
     <p class="sub" id="lvs"></p>
-    <p class="sub" id="lwarn" hidden>O jogo que estava aberto neste celular será substituído.</p>
+    <p class="sub" id="lwarn" hidden>A competição que estava aberta neste celular será substituída.</p>
     <button class="pri" id="lclaim" hidden>Assumir a marcação</button>
     <button class="gohome" id="lleave">Ir para o início</button>
   </div>
@@ -709,7 +709,7 @@ const hush=()=>{if(off)off();off=null};
 function drop(){hush();clearTimeout(retry);room=null;S=null;undo=[];tm=null;link='';flip=passing=false;store.set(RKEY,null);store.set(KEY,null)}
 function lost(){
   const id=room.id,old=S,side=flip,home=HOME;drop();
-  if(home){$('hmsg').textContent='Outro celular assumiu a marcação do jogo que estava aberto aqui.';drawHome();return}
+  if(home){$('hmsg').textContent='Outro celular assumiu a marcação da competição que estava aberta aqui.';drawHome();return}
   S=old;watch(id,'',side);mine={S:null,undo:[],room:null};
   say('Outro celular assumiu a marcação. Este agora só acompanha.');
   if(!$('live').open)open($('live'));
@@ -786,7 +786,7 @@ const base=()=>location.href.split('#')[0],roomLink=()=>base()+'#'+(VIEW||room.i
 const secs=ms=>ms<90000?Math.round(ms/1000)+' s':ms<54e5?Math.round(ms/60000)+' min':Math.round(ms/36e5)+' h';
 function drawLive(){
   const q=quiet(),mute=q>45000,cc=canClaim(),fim=!!VIEW&&link=='on'&&over();
-  const txt=VIEW?(link=='wait'?'Conectando…':link=='none'?'Jogo não encontrado':fim?'Jogo encerrado':cc?'Assumir a marcação':mute?'Sem sinal há '+secs(q):'Acompanhando')
+  const txt=VIEW?(link=='wait'?'Conectando…':link=='none'?'Jogo não encontrado':fim?'Encerrada':cc?'Assumir a marcação':mute?'Sem sinal há '+secs(q):'Acompanhando')
     :link=='on'?'Marcando':'Marcando · enviando…';
   if($('livet').textContent!=txt)$('livet').textContent=txt;
   $('liveb').className=link=='wait'||(VIEW&&!fim&&mute)?'wait':link=='on'&&!fim?'on':'';
@@ -794,7 +794,7 @@ function drawLive(){
   $('lnamew').hidden=passing||!!VIEW&&!cc;
   $('who').textContent=VIEW&&link=='on'&&!fim&&who?'Marcando: '+who:'';
   if(VIEW){
-    $('lvs').textContent=fim?'Este jogo foi encerrado.':link=='none'?'Este link ainda não tem jogo. Se ele acabou de ser criado, espere o celular que marca ter internet.':link=='wait'?'Conectando…':
+    $('lvs').textContent=fim?'Esta competição foi encerrada.':link=='none'?'Este link ainda não tem jogo. Se ele acabou de ser criado, espere o celular que marca ter internet.':link=='wait'?'Conectando…':
       offer?'Você recebeu a marcação deste jogo. Ao assumir, este celular marca e o anterior passa a só acompanhar.':
       cc?`Quem marcava está sem sinal há ${secs(q)}. Você pode assumir e continuar de onde parou.`:
       mute?`Quem marca está sem sinal há ${secs(q)}. Com 2 minutos, qualquer pessoa aqui pode assumir.`:'O placar muda sozinho.';
@@ -809,7 +809,7 @@ $('liveb').onclick=openLive;
 $('shareb').onclick=()=>{if(navigator.share)navigator.share({text:invite(),url:roomLink()}).catch(()=>{});else if(VIEW)copy(roomLink()).then(()=>open($('live')));else openLive()};
 /* encerrar pede um segundo toque */
 let sured=false;
-const sure=v=>{sured=v;$('lstop').textContent=v?'Toque de novo para encerrar':'Encerrar jogo'};
+const sure=v=>{sured=v;$('lstop').textContent=v?'Toque de novo para encerrar':'Encerrar competição'};
 async function bye(m,text){if(m.novo)return;for(let i=0;i<5;i++){try{await attempt(m,text);return}catch(e){if(e.denied)return;await new Promise(f=>setTimeout(f,4000))}}}
 $('lstop').onclick=()=>{if(!sured){sure(true);return}const m=room,text=pack(true);drop();goHome();bye(m,text)};
 document.querySelectorAll('.gohome').forEach(b=>b.onclick=()=>{history.pushState(null,'',location.pathname+location.search);goHome()});
@@ -847,8 +847,8 @@ function homeUI(){
 }
 function drawHome(){
   $('hcont').hidden=!S;
-  if(S)$('hres').innerHTML=`${S.grupo?`${esc(S.grupo)}<br>`:''}<b>${esc(S.names[0])}</b> ${S.cur[0]} × ${S.cur[1]} <b>${esc(S.names[1])}</b>${S.done?' · fim de jogo':S.sets.length?` · sets ${won(0)}×${won(1)}`:''}`;
-  $('hnote').textContent=S?'Ao criar, o jogo aberto neste celular é encerrado.':'';
+  if(S)$('hres').innerHTML=`${S.grupo?`${esc(S.grupo)}<br>`:''}<b>${esc(S.names[0])} × ${esc(S.names[1])}</b> · ${S.cur[0]} a ${S.cur[1]}${S.done?' · fim de jogo':S.sets.length?` · sets ${won(0)} a ${won(1)}`:''}`;
+  $('hnote').textContent=S?'Ao criar, a competição aberta neste celular é encerrada.':'';
 }
 $('hform').oninput=homeUI;
 $('hG').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
